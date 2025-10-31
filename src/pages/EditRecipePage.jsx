@@ -53,19 +53,14 @@ export default function EditRecipePage({ recipeId, onBack, onSuccess }) {
             : [{ name: '', quantity: '' }]
           );
           
-          // Convert steps to array of strings if they're objects
-          let stepsArray = [''];
-          if (recipe.steps && recipe.steps.length > 0) {
-            stepsArray = recipe.steps.map(step => {
-              // If step is an object with a 'step' property, extract it
-              if (typeof step === 'object' && step.step) {
-                return step.step;
-              }
-              // If step is already a string, use it
-              return typeof step === 'string' ? step : '';
-            });
-          }
-          setSteps(stepsArray);
+          // Convert steps to array of strings, ensuring each element is a string
+          const stepsArray = recipe.steps?.map(step => {
+            if (typeof step === 'object' && step.instruction) {
+              return step.instruction;
+            }
+            return String(step || '');
+          }) || [''];
+          setSteps(stepsArray.length > 0 ? stepsArray : ['']);
         } else {
           throw new Error('Gagal memuat data resep');
         }
@@ -196,17 +191,7 @@ export default function EditRecipePage({ recipeId, onBack, onSuccess }) {
     }
 
     // Validate steps
-    const validSteps = steps.filter(step => {
-      // Ensure step is a string before calling trim
-      if (typeof step === 'string') {
-        return step.trim();
-      }
-      // If step is an object, check if it has a 'step' property
-      if (typeof step === 'object' && step.step) {
-        return step.step.trim();
-      }
-      return false;
-    });
+    const validSteps = steps.filter(step => String(step).trim());
     if (validSteps.length === 0) {
       setError('Minimal harus ada 1 langkah');
       return false;
@@ -247,21 +232,7 @@ export default function EditRecipePage({ recipeId, onBack, onSuccess }) {
 
       // Step 2: Add other fields
       const validIngredients = ingredients.filter(ing => ing.name.trim() && ing.quantity.trim());
-      const validSteps = steps.filter(step => {
-        if (typeof step === 'string') {
-          return step.trim();
-        }
-        if (typeof step === 'object' && step.step) {
-          return step.step.trim();
-        }
-        return false;
-      }).map(step => {
-        // Convert to string if it's an object
-        if (typeof step === 'object' && step.step) {
-          return step.step;
-        }
-        return step;
-      });
+      const validSteps = steps.map(step => String(step).trim()).filter(step => step);
 
       updateData.name = formData.name.trim();
       updateData.category = formData.category;

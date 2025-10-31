@@ -1,18 +1,21 @@
 // src/main.jsx
-import { StrictMode, useState, useEffect } from 'react';
+import { StrictMode, useState, useEffect, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import SplashScreen from './pages/SplashScreen';
-import HomePage from './pages/HomePage';
-import MakananPage from './pages/MakananPage';
-import MinumanPage from './pages/MinumanPage';
-import ProfilePage from './pages/ProfilePage';
-import CreateRecipePage from './pages/CreateRecipePage';
-import EditRecipePage from './pages/EditRecipePage';
 import RecipeDetail from './components/recipe/RecipeDetail';
 import DesktopNavbar from './components/navbar/DesktopNavbar';
 import MobileNavbar from './components/navbar/MobileNavbar';
 import './index.css';
 import PWABadge from './PWABadge';
+
+const HomePage = lazy(() => import('./pages/HomePage'));
+const MakananPage = lazy(() => import('./pages/MakananPage'));
+const MinumanPage = lazy(() => import('./pages/MinumanPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const CreateRecipePage = lazy(() => import('./pages/CreateRecipePage'));
+const EditRecipePage = lazy(() => import('./pages/EditRecipePage'));
+
+const Loading = () => <div className="flex justify-center items-center h-screen"><div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-gray-900"></div></div>;
 
 function AppRoot() {
   const [showSplash, setShowSplash] = useState(true);
@@ -165,7 +168,9 @@ function AppRoot() {
 
       {/* Main Content */}
       <main className="min-h-screen">
-        {renderCurrentPage()}
+        <Suspense fallback={<Loading />}>
+          {renderCurrentPage()}
+        </Suspense>
       </main>
 
       <PWABadge />

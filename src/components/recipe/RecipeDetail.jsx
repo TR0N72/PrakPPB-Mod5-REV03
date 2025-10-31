@@ -5,7 +5,7 @@ import { useReviews, useCreateReview } from '../../hooks/useReviews';
 import { useIsFavorited } from '../../hooks/useFavorites';
 import { getUserIdentifier } from '../../hooks/useFavorites';
 import { formatDate, getDifficultyColor, getStarRating } from '../../utils/helpers';
-import { ArrowLeft, Heart, Clock, Users, ChefHat, Star, Send, Edit, Trash2 } from 'lucide-react';
+import { ArrowLeft, Heart, Clock, Users, ChefHat, Star, Send, Edit, Trash2, Share2 } from 'lucide-react';
 import recipeService from '../../services/recipeService';
 import ConfirmModal from '../modals/ConfirmModal';
 import FavoriteButton from '../common/FavoriteButton';
@@ -91,6 +91,26 @@ export default function RecipeDetail({ recipeId, onBack, onEdit, category = 'mak
       alert(err.message || 'Terjadi kesalahan saat menghapus resep');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: recipe.name,
+          url: shareUrl,
+        });
+        console.log('Recipe shared successfully');
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        alert('Link resep telah disalin ke clipboard!');
+        console.log('Recipe link copied to clipboard');
+      }
+    } catch (error) {
+      console.error('Error sharing recipe:', error);
+      alert('Gagal membagikan resep.');
     }
   };
 
@@ -206,8 +226,15 @@ export default function RecipeDetail({ recipeId, onBack, onEdit, category = 'mak
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             
             {/* Favorite Button - Use component */}
-            <div className="absolute top-4 right-4 z-10">
+            <div className="absolute top-4 right-4 z-10 flex gap-2">
               <FavoriteButton recipeId={recipeId} size="lg" />
+              <button
+                onClick={handleShare}
+                className="p-3 rounded-full bg-white/90 backdrop-blur-sm shadow-lg text-slate-600 hover:text-blue-600 hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                aria-label="Bagikan Resep"
+              >
+                <Share2 className="w-6 h-6" />
+              </button>
             </div>
 
             {/* Category Badge */}
